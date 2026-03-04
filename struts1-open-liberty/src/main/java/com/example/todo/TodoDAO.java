@@ -1,5 +1,8 @@
 package com.example.todo;
 
+import net.ttddyy.dsproxy.listener.logging.SystemOutQueryLoggingListener;
+import net.ttddyy.dsproxy.support.ProxyDataSourceBuilder;
+
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
 import javax.sql.DataSource;
@@ -12,15 +15,26 @@ import java.util.List;
 
 /**
  * Open Liberty の JNDI データソース (jdbc/TodoDS) を使った TODO の DB アクセス。
+ * datasource-proxy で SQL を標準出力にログ出力（パラメータ埋め込みフォーマット）。
  */
 public class TodoDAO {
 
     private static final String JNDI_NAME = "java:comp/env/jdbc/TodoDS";
 
+    private static DataSource proxyDataSource;
+
     private static DataSource getDataSource() throws SQLException {
         try {
             InitialContext ctx = new InitialContext();
-            return (DataSource) ctx.lookup(JNDI_NAME);
+            DataSource real = (DataSource) ctx.lookup(JNDI_NAME);
+            if (proxyDataSource == null) {
+                SystemOutQueryLoggingListener listener = new SystemOutQueryLoggingListener();
+                listener.setQueryLogEntryCreator(new InlinedSqlLogEntryCreator());
+                proxyDataSource = ProxyDataSourceBuilder.create(real)
+                        .listener(listener)
+                        .build();
+            }
+            return proxyDataSource;
         } catch (NamingException e) {
             throw new SQLException("JNDI lookup failed: " + JNDI_NAME, e);
         }
@@ -47,6 +61,7 @@ public class TodoDAO {
     }
 
     public static List<Todo> findAll() throws SQLException {
+        System.out.println("findAll Start");
         List<Todo> list = new ArrayList<Todo>();
         Connection conn = getConnection();
         try {
@@ -65,6 +80,7 @@ public class TodoDAO {
         } finally {
             conn.close();
         }
+        System.out.println("findAll End");
         return list;
     }
 

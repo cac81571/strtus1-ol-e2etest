@@ -7,18 +7,17 @@
         <feature>jndi-1.0</feature>
     </featureManager>
 
+    <applicationManager autoExpand="true"/>
+ <!-- autoExpand="true" により、アプリケーションを展開する前に、展開先のディレクトリが存在するか確認する。 -->
     <httpEndpoint id="defaultHttpEndpoint"
                   httpPort="9080"
                   httpsPort="9443" />
 
-    <!-- H2 JDBC ドライバ（/config/lib に h2-*.jar を配置） -->
+    <!-- H2 データソース（アプリは jdbc/TodoDS を JNDI 参照） -->
     <library id="H2Lib">
         <fileset dir="${server.config.dir}/lib" includes="h2*.jar"/>
     </library>
-
     <jdbcDriver id="H2Driver" libraryRef="H2Lib"/>
-
-    <!-- H2 (Oracle モード) データソース - JNDI: jdbc/TodoDS -->
     <dataSource id="TodoDS" jndiName="jdbc/TodoDS" jdbcDriverRef="H2Driver">
         <properties URL="jdbc:h2:mem:tododb;MODE=Oracle;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE"
                     user="sa"

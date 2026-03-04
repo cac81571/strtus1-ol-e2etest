@@ -1,0 +1,10 @@
+# E2E カバレッジ取得用: docker compose -f docker-compose.yml -f docker-compose.coverage.yml up
+# JaCoCo は tcpserver モード。E2E 後に dump-jacoco.sh で jacoco.exec を取得する（コンテナは起動したまま）
+services:
+  struts1-app:
+    environment:
+      - JAVA_TOOL_OPTIONS=-javaagent:/opt/jacoco/jacocoagent.jar=output=tcpserver,address=*,port=6300,includes=*
+    ports:
+      - "9080:9080"
+      - "9443:9443"
+      - "6300:6300"
