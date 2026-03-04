@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<server description="Open Liberty for Struts 1 TODO">
+    <featureManager>
+        <feature>servlet-4.0</feature>
+        <feature>jsp-2.3</feature>
+        <feature>jdbc-4.2</feature>
+        <feature>jndi-1.0</feature>
+    </featureManager>
+
+    <httpEndpoint id="defaultHttpEndpoint"
+                  httpPort="9080"
+                  httpsPort="9443" />
+
+    <!-- H2 JDBC ドライバ（/config/lib に h2-*.jar を配置） -->
+    <library id="H2Lib">
+        <fileset dir="${server.config.dir}/lib" includes="h2*.jar"/>
+    </library>
+
+    <jdbcDriver id="H2Driver" libraryRef="H2Lib"/>
+
+    <!-- H2 (Oracle モード) データソース - JNDI: jdbc/TodoDS -->
+    <dataSource id="TodoDS" jndiName="jdbc/TodoDS" jdbcDriverRef="H2Driver">
+        <properties URL="jdbc:h2:mem:tododb;MODE=Oracle;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE"
+                    user="sa"
+                    password=""/>
+    </dataSource>
+
+    <webApplication location="struts1-sample.war" contextRoot="/"/>
+</server>
